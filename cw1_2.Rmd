@@ -1,0 +1,382 @@
+---
+title: "cw1?"
+author: "Magdalena Tałaj"
+date: "2025-12-01"
+output: slidy_presentation
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+library(psych)
+library(nycflights13)
+```
+
+## R Markdown
+
+**bold**
+
+*italic*
+
+`kod`
+
+$x=a$
+
+# rozdzial
+
+## podrozdzial
+
+kiedy jest napisane ''pomysl'' trzeba skomentowa co robi program
+
+Program wykonując działanie ```pierwsza + 1``` przechodzi przez wszystkie elementy
+wektora `pierwsza`, dodając do nich `1`.
+
+```{r wiecej, echo=TRUE, eval=TRUE, include=TRUE}
+pierwsza<-c(1:8)
+druga<-c(9:16)
+suma<-pierwsza + druga
+roznica<-pierwsza - druga
+wiecej<-pierwsza+1
+print(wiecej)
+```
+
+```{r rozn, echo=TRUE}
+trzecia<-rep(6, 6)
+czwarta<-c(1:4)
+print(paste0(c("Trzecia - czwarta: "), c(trzecia-czwarta)))
+print(mean(c(trzecia-czwarta)))
+print(sd(c(trzecia-czwarta)))
+```
+
+Ponieważ wektor `czwarta` jest krótszy niż `trzecia`, pierwsze 4 cyfry odejmujemy
+*normalnie* (tj. od indeksów 1 do 4: 
+`trzecia[1] - czwarta[1], trzecia[2]-czwarta[2]`,itd.), póżniej:
+`trzecia[5] - czwarta[1], trzecia[6]-czwarta[2]`
+
+
+
+# Zadanie 2 i 3
+
+```{r osoby, echo=TRUE}
+osoby<- data.frame(
+  wzrost=runif(n=10, min=150.0, max=200.2),
+  waga=runif(n=10, min=50.0, max=116.0)
+)
+
+rownames(osoby) = c("Anna", "Dominik", "Jan", "Natalia", "Kamil", "Karol", "Alicja", "Julia", "Dawid", "Maksymilian")
+str(osoby)
+head(osoby)
+tail(osoby)
+dim(osoby)
+summary(osoby)
+
+osoby$bmi<-(osoby$waga/((osoby$wzrost)**2))*10000
+
+rn<-rownames(osoby)
+#rownames(bmi) = rn   nie działa :(((
+lessThan25<-0
+print("BMI > 30: ")
+# for (b in bmi) {
+# 
+#   if (b>30) {
+#     print(b)
+#   } else if (b<25) {
+#     lessThan25<-sum(lessThan25,1)
+#   }
+# }
+warunek<-osoby$bmi>30
+rn2<-osoby[warunek,]
+rn2
+
+print(paste(c("Liczba osób z BMI < 25: "), lessThan25))
+
+```
+
+
+# Zadanie 4
+```{r mtcars, echo=TRUE}
+str(mtcars)
+print("Data Frame mtcars opisuje zużycie paliwa oraz
+      parametry danego samochodu")
+#help(mtcars)
+str(Orange)
+print("Data Frame Oranges opisuje pomiary związane 
+      z badanymi drzewami pomarańczy, np. obwód")
+cylind<-mtcars[mtcars$cyl==6,]
+print("Samochody z 6 cylindrami: ")
+print(cylind)
+war<-mtcars[mtcars$mpg<20,]
+avgHorses<-mean(war$hp)
+print(avgHorses)
+hist(Orange$circumference)
+boxplot(mtcars$mpg)
+boxplot(mtcars$hp)
+boxplot(mtcars$qsec)
+```
+
+
+# Zadanie 5
+
+Funcja `summary` wylicza podstawowe statystyki (min, średnią, medianę, max, I i III kwantyl)
+
+Funkcja `describe` oferuje szersze możliwości:
+ mediana może być standardowa lub interpolowana,
+możliwość policzenia skośności i kurtozy (mają one 3 wersje: dla próby, dla populacji i jeszcze jedna, z którą nie miałam wcześniej styczności)
+
+
+```{r, echo=TRUE}
+describe(mtcars$cyl, na.rm = TRUE, interp = FALSE )
+describeBy(InsectSprays, group='spray')
+
+InsectSprays
+```
+
+
+
+# Zadanie 6
+
+```{r proba, echo=TRUE}
+proba<-sample(1:6, 20, replace = T)
+
+print(paste(sep=' ', "Średnia:", mean(proba)))
+print(paste(sep=' ', "Odchylenie:", sd(proba)))
+
+rzut<-sample(0:1, 100, replace = T)
+#przyjmijmy ze 1 oznacza orła
+orly<-sum(rzut)
+print(paste("Wypadło ", orly, " orłów"))
+
+los<-sample(0:100, 10, replace = F)
+space<-rnorm(5000, 50, 100)
+hist(space)
+```
+
+
+# Zadanie 7
+
+```{r lista, echo=TRUE}
+lista <- list(palenie = c(F,T,T,F,F,T,F),
+              cyfry = 0:9,
+              macierz = matrix(sample(1:5,16,replace = T),4,4),
+              tekst = c("Litwo", "ojczyzno", "moja", "ty",
+                         "jestes", "jak", "zdrowie"))
+inwokacja<-lista$tekst
+inwokacja2<-lista[4]
+inwokacja2
+
+trzeci<-lista$cyfry[3]
+trzeci
+trzeci_v2<- lista[[2]][3]
+trzeci_v2
+kol3<-lista$macierz[, 3]
+kol3_v2<-lista[[3]][, 3]
+kol3_v2
+lista$macierz
+kol3
+```
+
+# Zadanie 8
+``` {r waga, echo=TRUE}
+wiek <- c(50, 17, 39, 27, 90)
+waga <- c(80, 75, 92, 105, 60)
+
+pacjenci<- data.frame(Wiek=wiek, Waga=waga)
+dorosli<-wiek>17
+zakres_Wagi<-waga<91
+pacjenci<-pacjenci[dorosli & zakres_Wagi,]
+pacjenci
+
+```
+
+# Zadanie 9
+```{r flight_lm, echo=FALSE}
+
+flight_lm <- lm(arr_delay ~ dep_delay + month + carrier, 
+                data = flights)
+print(flight_lm)
+print(paste("Na tej liście znajduje się ",length(flight_lm), " pozycji."))
+print("Jak nazywają się elementy tej listy? Elementy tej listy to wektory ")
+print(paste("Współczynniki modelu:: ", flight_lm[1]))
+
+str(flight_lm)
+```
+
+# Zadanie 10
+
+Macierz VADeaths pokazuje współczynnik zgonów w Virginii w 1940 roku.
+
+
+```{r , echo=FALSE}
+print(VADeaths)
+print(paste0("Nazwy kolumn:  ",colnames(VADeaths)))
+print(paste0("Nazwy wierszy:  ",rownames(VADeaths)))
+
+
+
+
+colnames(VADeaths) <- c("mezczyzni ze wsi", "kobiety ze wsi", "mezczyzni z miasta", "kobiety z miasta")
+
+m <- subset(VADeaths, select = colnames(VADeaths) %in% c("mezczyzni ze wsi", "mezczyzni z miasta"))
+k <- subset(VADeaths, select = colnames(VADeaths) %in% c("kobiety ze wsi", "kobiety z miasta"))
+
+m<-rbind(smierciMezczyzn,colMeans(smierciMezczyzn))
+m<-cbind(smierciMezczyzn,rowMeans(smierciMezczyzn))
+
+k<-rbind(smierciKobiet,colMeans(smierciKobiet))
+k<-cbind(smierciKobiet,rowMeans(smierciKobiet))
+
+```
+
+# Zadanie 11
+
+```{r, echo=TRUE}
+czyPodzielna<-function(x) {
+  
+  ifelse(x%%4==0, TRUE, FALSE)
+}
+
+czyPodzielna2<- function(x) {
+  if (x%%4==0) {
+    TRUE
+  } else{
+    FALSE
+  }
+}
+print(czyPodzielna(16))
+print(czyPodzielna(17))
+print(czyPodzielna(30))
+print(czyPodzielna2(8))
+print(czyPodzielna2(2))
+```
+
+# Zadanie 12
+```{r, echo=FALSE}
+ksiazki <- sample(0:4, size = 25, replace = TRUE)
+print(paste("Średnia liczba przeczytanych książek wynosi ", mean(ksiazki)))
+print(paste(length(ksiazki[ksiazki>2]), " osób przeczytało przynajmniej 3 ksiązki"))
+print(paste(length(ksiazki[ksiazki==0]), " osób nie przeczytało żadnej książki"))
+print(ksiazki)
+ksiazki2<-c()
+  
+ksiazki2<-append(ksiazki2,ksiazki[ksiazki>0])
+
+print(ksiazki2)
+
+
+mies <- sample(1:12, 1)
+rok <- sample(1582:2026, 1)
+
+dniwmiesiacach <- c(31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+
+dni <- dniwmiesiacach[mies]
+if (mies == 2 && rok %% 4 == 0) {
+  dni <- 29
+}
+
+cat("Miesiąc", mies, "roku", rok, "ma", dni, "dni\n")
+
+```
+
+# Zadanie 13
+```{r, echo=FALSE}
+zmiana_jednostek <- function(celc){
+  kel<-celc+ 273.15
+  far<-celc*1.8 +32
+  
+  print(paste(celc, " stopni Celcjusza, ", kel, " Kelwina i ", far, " Fahrenheita"))
+}
+zmiana_jednostek(18)
+
+
+```
+
+
+
+
+# Zadanie 14
+
+```{r, echo=TRUE}
+
+pole<-function(a,b,c){
+  if( (a+b>c)& (a+c>b)& (b+c>a)){
+    p=(a+b+c)/2
+  P=sqrt(p*(p-a)*(p -b)*(p-c))
+  
+  print(paste0("Pole trójkąta o bokach ", a, b, c, " wynosi ", P))
+  } else {
+    
+    print(paste0("Trójkąt o bokach ", a, b, c, " nie istnieje"))
+  }
+  
+}
+print(pole(3,4,5))
+print(pole(1,2,10))
+print(pole(7,7,7))
+
+
+```
+
+
+
+# Zadanie 15
+```{r tr, echo=TRUE}
+tr <- function(a,b,c) {
+  
+  if((a+b>c)&(a+c>b)&(b+c>a)){
+    
+    boki <- sort(c(a,b,c))
+    
+    c<-boki[3]
+    b<-boki[2]
+    a<-boki[1]
+    
+    if(c^2==a^2+b^2){
+      print("trojkat prostokatny")
+    }else if(c^2>a^2+b^2){
+      print("trojkat rozwartokatny")
+    }else{
+      
+      print("trojkat ostrokatny")
+      
+    }
+  }else{
+    print("trojkat o takich bokach nie istnieje")
+  }
+}
+
+
+print(tr(5,5,6))
+print(tr(10,10,15))
+print(tr(1,2,10))
+
+```
+
+
+
+# Zad 17
+```{r}
+
+ldni <- function(mies,rok){
+  
+  d <- NULL
+  
+  if(mies==2){
+    ifelse(rok%%4==0,d<-29,d<-28)
+  }else if(mies %in% c(1,3,5,7,8,10,12)){
+    d<-31
+  }else{
+    d<-30
+  }
+  
+  print(paste("Miesiac ", mies, " roku ", rok, " ma ", dd, " dni"))
+  
+}
+
+miesiac <- sample(1:12,1)
+rok <- sample(1700:2026,1)
+ldni(miesiac,rok)
+
+
+```
+
+
+
